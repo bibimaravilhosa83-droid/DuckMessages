@@ -9,7 +9,6 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.command.CommandManager;
 import com.velocitypowered.api.command.CommandMeta;
 import com.velocitypowered.api.command.SimpleCommand;
-import com.velocitypowered.api.command.Invocation;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -17,12 +16,13 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Arrays;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Plugin(
     id = "duckmessages",
     name = "DuckMessages",
-    version = "1.1.0"
+    version = "1.2.0"
 )
 public class DuckMessages {
 
@@ -61,7 +61,11 @@ public class DuckMessages {
         );
     }
 
-    private void sendMessage(Player sender, Player target, String message) {
+    private void sendMessage(
+            Player sender,
+            Player target,
+            String message
+    ) {
 
         if (sender.getUniqueId().equals(target.getUniqueId())) {
             sender.sendMessage(
@@ -77,15 +81,18 @@ public class DuckMessages {
         sender.sendMessage(
                 Component.text("[Para " + target.getUsername() + "] ")
                         .color(NamedTextColor.LIGHT_PURPLE)
-                .append(Component.text(message).color(NamedTextColor.WHITE))
+                        .append(Component.text(message)
+                                .color(NamedTextColor.WHITE))
         );
 
         target.sendMessage(
                 Component.text("[De " + sender.getUsername() + "] ")
                         .color(NamedTextColor.LIGHT_PURPLE)
-                .append(Component.text(message).color(NamedTextColor.WHITE))
+                        .append(Component.text(message)
+                                .color(NamedTextColor.WHITE))
         );
 
+        // SocialSpy
         for (Player staff : server.getAllPlayers()) {
 
             if (staff.getUniqueId().equals(sender.getUniqueId())
@@ -111,10 +118,11 @@ public class DuckMessages {
         }
     }
 
+    // /tell e /msg
     private class TellCommand implements SimpleCommand {
 
         @Override
-        public void execute(Invocation invocation) {
+        public void execute(SimpleCommand.Invocation invocation) {
 
             if (!(invocation.source() instanceof Player sender)) {
                 invocation.source().sendMessage(
@@ -144,14 +152,17 @@ public class DuckMessages {
                 return;
             }
 
-            String message = String.join(" ", 
-                    java.util.Arrays.copyOfRange(args, 1, args.length));
+            String message = String.join(
+                    " ",
+                    Arrays.copyOfRange(args, 1, args.length)
+            );
 
             sendMessage(sender, target, message);
         }
 
+        // Autocomplete TAB
         @Override
-        public List<String> suggest(Invocation invocation) {
+        public List<String> suggest(SimpleCommand.Invocation invocation) {
 
             String[] args = invocation.arguments();
 
@@ -172,10 +183,11 @@ public class DuckMessages {
         }
     }
 
+    // /r e /reply
     private class ReplyCommand implements SimpleCommand {
 
         @Override
-        public void execute(Invocation invocation) {
+        public void execute(SimpleCommand.Invocation invocation) {
 
             if (!(invocation.source() instanceof Player sender)) {
                 invocation.source().sendMessage(
@@ -221,8 +233,8 @@ public class DuckMessages {
         }
 
         @Override
-        public List<String> suggest(Invocation invocation) {
+        public List<String> suggest(SimpleCommand.Invocation invocation) {
             return List.of();
         }
     }
-                                       }
+}
